@@ -11,7 +11,9 @@ from sqlmodel import Session
 from app.core import security
 from app.core.config import settings
 from app.core.db import engine
-from app.models import TokenPayload, User
+from app.models import TokenPayload, User, UserRole
+
+RBAC_FORBIDDEN = "The user doesn't have enough privileges"
 
 reusable_oauth2 = OAuth2PasswordBearer(
     tokenUrl=f"{settings.API_V1_STR}/login/access-token"
@@ -52,6 +54,24 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 def get_current_active_superuser(current_user: CurrentUser) -> User:
     if not current_user.is_superuser:
         raise HTTPException(
-            status_code=403, detail="The user doesn't have enough privileges"
+            status_code=403, detail=RBAC_FORBIDDEN
         )
+    return current_user
+
+
+def get_current_admin(current_user: CurrentUser) -> User:
+    if not (current_user.is_superuser or current_user.role == UserRole.admin):
+        raise HTTPException(status_code=403, detail=RBAC_FORBIDDEN)
+    return current_user
+
+
+def get_current_manager(current_user: CurrentUser) -> User:
+    if not (current_user.is_superuser or current_user.role in [UserRole.admin, UserRole.manager]):
+        raise HTTPException(status_code=403, detail=RBAC_FORBIDDEN)
+    return current_user
+
+
+def get_current_member(current_user: CurrentUser) -> User:
+    if not (current_user.is_superuser or current_user.role in [UserRole.admin, UserRole.manager, UserRole.member]):
+        raise HTTPException(status_code=403, detail=RBAC_FORBIDDEN)
     return current_user

@@ -61,12 +61,16 @@ export type UpdatePassword = {
     new_password: string;
 };
 
+
+export type UserRole = "admin" | "manager" | "member";
+
 export type UserCreate = {
     email: string;
     is_active?: boolean;
     is_superuser?: boolean;
     full_name?: (string | null);
     password: string;
+    role?: UserRole;
 };
 
 export type UserPublic = {
@@ -75,12 +79,14 @@ export type UserPublic = {
     is_superuser?: boolean;
     full_name?: (string | null);
     id: string;
+    role: UserRole;
 };
 
 export type UserRegister = {
     email: string;
     password: string;
     full_name?: (string | null);
+    role?: UserRole;
 };
 
 export type UsersPublic = {
@@ -94,6 +100,7 @@ export type UserUpdate = {
     is_superuser?: boolean;
     full_name?: (string | null);
     password?: (string | null);
+    role?: UserRole;
 };
 
 export type UserUpdateMe = {

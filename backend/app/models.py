@@ -1,15 +1,21 @@
 import uuid
-
+from enum import Enum
 from pydantic import EmailStr
 from sqlmodel import Field, Relationship, SQLModel
 
 
-# Shared properties
+class UserRole(str, Enum):
+    admin = "admin"
+    manager = "manager"
+    member = "member"
+
+
 class UserBase(SQLModel):
     email: EmailStr = Field(unique=True, index=True, max_length=255)
     is_active: bool = True
     is_superuser: bool = False
     full_name: str | None = Field(default=None, max_length=255)
+    role: UserRole = Field(default=UserRole.member, index=True)
 
 
 # Properties to receive via API on creation
@@ -21,12 +27,14 @@ class UserRegister(SQLModel):
     email: EmailStr = Field(max_length=255)
     password: str = Field(min_length=8, max_length=40)
     full_name: str | None = Field(default=None, max_length=255)
+    role: UserRole = Field(default=UserRole.member, index=True)
 
 
 # Properties to receive via API on update, all are optional
 class UserUpdate(UserBase):
     email: EmailStr | None = Field(default=None, max_length=255)  # type: ignore
     password: str | None = Field(default=None, min_length=8, max_length=40)
+    role: UserRole | None = None
 
 
 class UserUpdateMe(SQLModel):

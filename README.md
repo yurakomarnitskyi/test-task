@@ -237,3 +237,21 @@ Check the file [release-notes.md](./release-notes.md).
 ## License
 
 The Full Stack FastAPI Template is licensed under the terms of the MIT license.
+
+## Role-Based Access Control (RBAC) added for task
+
+Permission matrix (implemented):
+
+Action | admin | manager | member
+---|---:|---:|---:
+List all users | ✓ | ✓ | ✗
+Create user | ✓ | ✗ | ✗
+View metrics | ✓ | ✓ | ✗
+Update own profile | ✓ | ✓ | ✓
+Update any profile | ✓ | ✗ | ✗
+
+Notes:
+- Roles are stored on the `User.role` field (enum: `admin`, `manager`, `member`).
+- Authorization checks live in `backend/app/api/deps.py` as FastAPI dependency functions (`get_current_admin`, `get_current_manager`, etc.).
+- Frontend reads the current user from `/api/v1/users/me` and hides navigation items accordingly.
+- Added tests

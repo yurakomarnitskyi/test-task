@@ -26,9 +26,18 @@ const SidebarItems = ({ onClose }: SidebarItemsProps) => {
   const queryClient = useQueryClient()
   const currentUser = queryClient.getQueryData<UserPublic>(["currentUser"])
 
-  const finalItems: Item[] = currentUser?.is_superuser
-    ? [...items, { icon: FiUsers, title: "Admin", path: "/admin" }]
-    : items
+  // Start with base items
+  const finalItems: Item[] = [...items]
+
+  // Add metrics for admin or manager roles
+  if (currentUser && (currentUser.role === "admin" || currentUser.role === "manager" || currentUser.is_superuser)) {
+    finalItems.push({ icon: FiBriefcase, title: "Metrics", path: "/metrics" })
+  }
+
+  // Add admin section for superusers
+  if (currentUser?.is_superuser) {
+    finalItems.push({ icon: FiUsers, title: "Admin", path: "/admin" })
+  }
 
   const listItems = finalItems.map(({ icon, title, path }) => (
     <RouterLink key={title} to={path} onClick={onClose}>
